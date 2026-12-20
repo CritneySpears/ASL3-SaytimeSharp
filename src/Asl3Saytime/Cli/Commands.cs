@@ -1,4 +1,5 @@
 using Asl3Saytime.Config;
+using Asl3Saytime.Speech;
 
 namespace Asl3Saytime.Cli;
 
@@ -37,7 +38,11 @@ internal static class Commands
         Console.WriteLine($"CacheMaxAgeMinutes: {config.CacheMaxAgeMinutes}");
         Console.WriteLine($"CacheHardMaxAgeMinutes: {config.CacheHardMaxAgeMinutes}");
         Console.WriteLine("Weather cache: not implemented yet");
-        Console.WriteLine("Phrase list: not implemented yet");
+        Console.WriteLine("Phrase list:");
+        foreach (var phrase in AnnouncementPhrases.Build(DateTime.Now, config, weather: null, clipExists: _ => true))
+        {
+            Console.WriteLine($"  {phrase}");
+        }
 
         if (errors.Count > 0)
         {

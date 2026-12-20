@@ -2,7 +2,7 @@
 
 C# time and weather announcements for an ASL3 Raspberry Pi node.
 
-This branch scaffolds the .NET 10 console app, JSON config, and CLI commands. Phrase building, weather providers, playback, and the Pi installer land in later pull requests.
+This branch adds time, number, and weather phrase building against the recorded GSM clip names. Weather providers, playback, and the Pi installer land in later pull requests.
 
 ## Commands
 
