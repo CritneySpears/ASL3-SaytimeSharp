@@ -1,0 +1,10 @@
+[Unit]
+Description=Refresh ASL3 saytime weather every 15 minutes, offset from the hour
+
+[Timer]
+OnCalendar=*-*-* *:07,22,37,52:00
+Persistent=true
+Unit=asl3-saytime-refresh.service
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,11 @@
+[Unit]
+Description=Refresh ASL3 saytime weather cache
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=asterisk
+Group=asterisk
+ExecStart=/opt/asl3-saytime/saytime refresh
+Nice=10
