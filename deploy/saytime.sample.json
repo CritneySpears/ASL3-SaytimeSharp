@@ -1,0 +1,15 @@
+{
+  "Node": "YOUR_NODE",
+  "Location": "London",
+  "CountryCode": "GB",
+  "WeatherProvider": "openmeteo",
+  "WeatherApiKey": "",
+  "TimeFormat": "12",
+  "TempUnit": "C",
+  "AnnounceFeelsLike": false,
+  "AnnounceHumidity": false,
+  "SoundsDir": "/usr/local/share/asterisk/sounds/custom",
+  "CacheMaxAgeMinutes": 20,
+  "CacheHardMaxAgeMinutes": 90,
+  "RuntimeDir": "/var/lib/asterisk/asl3-saytime"
+}
