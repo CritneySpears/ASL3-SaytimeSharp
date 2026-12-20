@@ -30,6 +30,27 @@ public class WeatherCacheTests
     }
 
     [Fact]
+    public async Task Announcement_uses_fresh_cache_without_refreshing()
+    {
+        var runtime = CreateRuntimeDir();
+        try
+        {
+            var cache = new WeatherCache(runtime);
+            cache.Write(Reading(DateTimeOffset.UtcNow.AddMinutes(-5)));
+            var service = CreateService(runtime, cache, new FailingProvider());
+
+            var result = await service.GetForAnnouncementAsync(CancellationToken.None);
+            Assert.True(result.AnnounceWeather);
+            Assert.False(result.UsedStaleCache);
+            Assert.Equal("cloudy", result.Reading!.Condition);
+        }
+        finally
+        {
+            Directory.Delete(runtime, recursive: true);
+        }
+    }
+
+    [Fact]
     public async Task Announcement_uses_stale_cache_when_refresh_fails()
     {
         var runtime = CreateRuntimeDir();
