@@ -1,5 +1,6 @@
 using Asl3Saytime.Config;
 using Asl3Saytime.Speech;
+using Asl3Saytime.Weather;
 
 namespace Asl3Saytime.Cli;
 
@@ -12,11 +13,19 @@ internal static class Commands
         return Task.FromResult(0);
     }
 
-    public static Task<int> RefreshAsync(string configPath)
+    public static async Task<int> RefreshAsync(string configPath)
     {
         var config = LoadValidated(configPath);
-        Console.WriteLine($"refresh is not wired yet. Provider {config.NormalizedProvider}.");
-        return Task.FromResult(0);
+        using var http = new HttpFetcher();
+        var cache = new WeatherCache(config.RuntimeDir);
+        var service = new WeatherService(
+            config,
+            WeatherProviderFactory.Create(config, http),
+            new LocationResolver(http),
+            cache);
+        var reading = await service.RefreshAsync(CancellationToken.None);
+        Console.WriteLine($"Cached {reading.Provider} weather: {reading.Condition}, {reading.TemperatureC:0.0} C");
+        return 0;
     }
 
     public static int Status(string configPath)
@@ -37,9 +46,29 @@ internal static class Commands
         Console.WriteLine($"RuntimeDir: {config.RuntimeDir}");
         Console.WriteLine($"CacheMaxAgeMinutes: {config.CacheMaxAgeMinutes}");
         Console.WriteLine($"CacheHardMaxAgeMinutes: {config.CacheHardMaxAgeMinutes}");
-        Console.WriteLine("Weather cache: not implemented yet");
+        WeatherReading? cached = null;
+        try
+        {
+            Directory.CreateDirectory(config.RuntimeDir);
+            cached = new WeatherCache(config.RuntimeDir).TryRead();
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Weather cache: {ex.Message}");
+        }
+
+        if (cached is null)
+        {
+            Console.WriteLine("Weather cache: empty");
+        }
+        else
+        {
+            var age = DateTimeOffset.UtcNow - cached.FetchedAt;
+            Console.WriteLine($"Weather cache: {cached.Provider} {cached.Condition}, {cached.TemperatureC:0.0} C, age {age.TotalMinutes:0.0} min");
+        }
+
         Console.WriteLine("Phrase list:");
-        foreach (var phrase in AnnouncementPhrases.Build(DateTime.Now, config, weather: null, clipExists: _ => true))
+        foreach (var phrase in AnnouncementPhrases.Build(DateTime.Now, config, cached, clipExists: _ => true))
         {
             Console.WriteLine($"  {phrase}");
         }
