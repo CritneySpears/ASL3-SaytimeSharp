@@ -1,0 +1,13 @@
+# Install these jobs in the asterisk crontab, not root:
+#   crontab -u asterisk -e
+#
+# Use either these cron jobs or the systemd timers, not both.
+
+*/15 * * * * /opt/asl3-saytime/saytime refresh
+0 * * * * /opt/asl3-saytime/saytime announce
+
+# Every 30 minutes:
+# 0,30 * * * * /opt/asl3-saytime/saytime announce
+
+# Daytime only, 08:00 through 21:00:
+# 0 8-21 * * * /opt/asl3-saytime/saytime announce
