@@ -2,7 +2,7 @@
 
 C# time and weather announcements for an ASL3 Raspberry Pi node.
 
-This branch adds time, number, and weather phrase building against the recorded GSM clip names. Weather providers, playback, and the Pi installer land in later pull requests.
+This branch adds Open-Meteo, MET Norway, and optional WeatherAPI providers, Open-Meteo geocoding, and an asterisk-owned weather cache. Playback and the Pi installer land in later pull requests.
 
 ## Commands
 
