@@ -1,4 +1,5 @@
 using Asl3Saytime.Config;
+using Asl3Saytime.Playback;
 using Asl3Saytime.Speech;
 using Asl3Saytime.Weather;
 
@@ -6,24 +7,18 @@ namespace Asl3Saytime.Cli;
 
 internal static class Commands
 {
-    public static Task<int> AnnounceAsync(string configPath)
+    public static async Task<int> AnnounceAsync(string configPath)
     {
         var config = LoadValidated(configPath);
-        Console.WriteLine($"announce is not wired yet. Loaded config for node {config.Node}.");
-        return Task.FromResult(0);
+        using var runtime = new Runtime(config);
+        return await runtime.Announcer.AnnounceAsync(CancellationToken.None);
     }
 
     public static async Task<int> RefreshAsync(string configPath)
     {
         var config = LoadValidated(configPath);
-        using var http = new HttpFetcher();
-        var cache = new WeatherCache(config.RuntimeDir);
-        var service = new WeatherService(
-            config,
-            WeatherProviderFactory.Create(config, http),
-            new LocationResolver(http),
-            cache);
-        var reading = await service.RefreshAsync(CancellationToken.None);
+        using var runtime = new Runtime(config);
+        var reading = await runtime.Weather.RefreshAsync(CancellationToken.None);
         Console.WriteLine($"Cached {reading.Provider} weather: {reading.Condition}, {reading.TemperatureC:0.0} C");
         return 0;
     }
@@ -46,6 +41,18 @@ internal static class Commands
         Console.WriteLine($"RuntimeDir: {config.RuntimeDir}");
         Console.WriteLine($"CacheMaxAgeMinutes: {config.CacheMaxAgeMinutes}");
         Console.WriteLine($"CacheHardMaxAgeMinutes: {config.CacheHardMaxAgeMinutes}");
+
+        if (errors.Count > 0)
+        {
+            Console.WriteLine("Config errors:");
+            foreach (var error in errors)
+            {
+                Console.WriteLine($"  - {error}");
+            }
+
+            return 1;
+        }
+
         WeatherReading? cached = null;
         try
         {
@@ -67,32 +74,24 @@ internal static class Commands
             Console.WriteLine($"Weather cache: {cached.Provider} {cached.Condition}, {cached.TemperatureC:0.0} C, age {age.TotalMinutes:0.0} min");
         }
 
+        var clips = new GsmClipLocator(config.SoundsDir);
+        var phrases = AnnouncementPhrases.Build(DateTime.Now, config, cached, clips.Exists);
         Console.WriteLine("Phrase list:");
-        foreach (var phrase in AnnouncementPhrases.Build(DateTime.Now, config, cached, clipExists: _ => true))
+        foreach (var phrase in phrases)
         {
-            Console.WriteLine($"  {phrase}");
-        }
-
-        if (errors.Count > 0)
-        {
-            Console.WriteLine("Config errors:");
-            foreach (var error in errors)
-            {
-                Console.WriteLine($"  - {error}");
-            }
-
-            return 1;
+            var path = clips.Find(phrase);
+            Console.WriteLine(path is null ? $"  {phrase} (missing)" : $"  {phrase}");
         }
 
         return 0;
     }
 
-    public static Task<int> InstallCheck(string configPath)
+    public static async Task<int> InstallCheck(string configPath)
     {
         var ok = true;
         Console.WriteLine($"Config path: {configPath}");
 
-        SaytimeConfig? config = null;
+        SaytimeConfig config;
         try
         {
             config = ConfigLoader.Load(configPath);
@@ -101,7 +100,7 @@ internal static class Commands
         catch (Exception ex)
         {
             Console.WriteLine($"Config: {ex.Message}");
-            return Task.FromResult(1);
+            return 1;
         }
 
         var errors = config.Validate();
@@ -133,14 +132,15 @@ internal static class Commands
             Console.WriteLine($"Sounds: directory missing: {config.SoundsDir}");
         }
 
-        if (File.Exists(AppPaths.AsteriskCli))
+        var player = new AsteriskPlayer();
+        if (await player.CanQueryCliAsync(CancellationToken.None))
         {
-            Console.WriteLine($"Asterisk CLI: {AppPaths.AsteriskCli}");
+            Console.WriteLine("Asterisk CLI: reachable");
         }
         else
         {
             ok = false;
-            Console.WriteLine($"Asterisk CLI: missing {AppPaths.AsteriskCli}");
+            Console.WriteLine($"Asterisk CLI: could not query {AppPaths.AsteriskCli}");
         }
 
         try
@@ -157,7 +157,7 @@ internal static class Commands
             Console.WriteLine($"Runtime directory: {ex.Message}");
         }
 
-        return Task.FromResult(ok ? 0 : 1);
+        return ok ? 0 : 1;
     }
 
     private static SaytimeConfig LoadValidated(string configPath)
