@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="src/Asl3Saytime/Asl3Saytime.csproj" />
+  <Project Path="tests/Asl3Saytime.Tests/Asl3Saytime.Tests.csproj" />
+</Solution>

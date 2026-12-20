@@ -1,0 +1,13 @@
+{
+  "current": {
+    "last_updated": "2026-12-20 14:00",
+    "temp_c": 8.4,
+    "temp_f": 47.1,
+    "feelslike_c": 5.1,
+    "feelslike_f": 41.2,
+    "humidity": 82,
+    "condition": {
+      "text": "Partly cloudy"
+    }
+  }
+}

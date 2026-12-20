@@ -1,0 +1,23 @@
+{
+  "properties": {
+    "timeseries": [
+      {
+        "time": "2026-12-20T14:00:00Z",
+        "data": {
+          "instant": {
+            "details": {
+              "air_temperature": 7.3,
+              "cloud_area_fraction": 100.0,
+              "relative_humidity": 87.6
+            }
+          },
+          "next_1_hours": {
+            "summary": {
+              "symbol_code": "cloudy"
+            }
+          }
+        }
+      }
+    ]
+  }
+}

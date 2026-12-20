@@ -1,0 +1,10 @@
+[Unit]
+Description=Hourly ASL3 saytime announcement at minute 0
+
+[Timer]
+OnCalendar=*-*-* *:00:00
+Persistent=true
+Unit=asl3-saytime-announce.service
+
+[Install]
+WantedBy=timers.target

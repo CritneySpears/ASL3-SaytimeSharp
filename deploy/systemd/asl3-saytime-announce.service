@@ -1,0 +1,11 @@
+[Unit]
+Description=Announce time and weather on the local ASL3 node
+After=network-online.target asl3-saytime-refresh.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=asterisk
+Group=asterisk
+ExecStart=/opt/asl3-saytime/saytime announce
+Nice=10

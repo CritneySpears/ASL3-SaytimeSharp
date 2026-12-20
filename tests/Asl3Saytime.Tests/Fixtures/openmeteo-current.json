@@ -1,0 +1,11 @@
+{
+  "latitude": 51.5,
+  "longitude": -0.12,
+  "current": {
+    "time": "2026-12-20T14:00",
+    "temperature_2m": 7.9,
+    "relative_humidity_2m": 87,
+    "apparent_temperature": 4.6,
+    "weather_code": 51
+  }
+}
