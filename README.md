@@ -1,2 +1,16 @@
 # ASL3-SaytimeSharp
-an automated DTMF time an weather announcement solution, built in C# designed to run on a Trixie ASL3 node.
+
+C# time and weather announcements for an ASL3 Raspberry Pi node.
+
+This branch scaffolds the .NET 10 console app, JSON config, and CLI commands. Phrase building, weather providers, playback, and the Pi installer land in later pull requests.
+
+## Commands
+
+```bash
+saytime announce
+saytime refresh
+saytime status
+saytime install-check
+```
+
+Config defaults to `/etc/asterisk/local/saytime.json`.
