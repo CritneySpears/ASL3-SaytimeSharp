@@ -24,16 +24,16 @@ The published binary is self-contained. The Pi does not need a system .NET insta
 
 ## Install on the Pi from GitHub
 
-After a GitHub release exists, install on the node with:
+Once the repository is public and a GitHub release exists, install on the node with:
 
 ```bash
 curl -fsSL https://github.com/CritneySpears/ASL3-SaytimeSharp/releases/latest/download/install.sh -o /tmp/asl3-saytime-install.sh
 sudo bash /tmp/asl3-saytime-install.sh
 ```
 
-The installer downloads `asl3-saytime-linux-arm64.tar.gz` from the latest release, checks the published SHA-256 file when present, and installs the self-contained binary. The Pi does not need a .NET SDK.
+The installer downloads `asl3-saytime-linux-arm64.tar.gz` from the latest release, checks the published SHA-256 file when present, and installs the self-contained binary. The Pi does not need a .NET SDK or a GitHub token.
 
-This repository is private, so GitHub release downloads need a token with Contents read access:
+While the repository is still private, release downloads need a token with Contents read access. The same installer uses that token when it is set, and switches to the public download URLs when it is not:
 
 ```bash
 export SAYTIME_GITHUB_TOKEN=ghp_your_token
@@ -57,6 +57,8 @@ curl -fL -H "Authorization: Bearer ${SAYTIME_GITHUB_TOKEN}" -H "Accept: applicat
   -H "User-Agent: asl3-saytime-install" "$ASSET_URL" -o /tmp/asl3-saytime-install.sh
 sudo -E bash /tmp/asl3-saytime-install.sh
 ```
+
+After the repository is public, use the first install command and leave `SAYTIME_GITHUB_TOKEN` unset.
 
 Create a release by tagging a reviewed commit that already contains the release workflow:
 
