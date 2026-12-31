@@ -191,7 +191,12 @@ install_sounds() {
 
   log "Downloading recorded voice files from $SOUND_ZIP_URL"
   local zip="/tmp/asl3-saytime-sound_files.zip"
-  curl -fL "$SOUND_ZIP_URL" -o "$zip" || die "Could not download recorded voice files."
+  rm -f "$zip"
+  local curl_opts=(-fL --retry 3 --retry-delay 2 --connect-timeout 20)
+  if ! curl "${curl_opts[@]}" -4 "$SOUND_ZIP_URL" -o "$zip"; then
+    log "IPv4 download failed; trying again without forcing IPv4."
+    curl "${curl_opts[@]}" "$SOUND_ZIP_URL" -o "$zip" || die "Could not download recorded voice files from $SOUND_ZIP_URL. On a machine that can reach it, download that zip, copy it to the Pi, then run: unzip -o sound_files.zip -d $SOUNDS_DIR"
+  fi
   unzip -o "$zip" -d "$SOUNDS_DIR" >/dev/null || die "Could not extract recorded voice files."
   chown -R asterisk:asterisk "$SOUNDS_DIR" 2>/dev/null || true
   chmod -R a+rX "$SOUNDS_DIR"
