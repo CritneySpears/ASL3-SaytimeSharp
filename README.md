@@ -22,7 +22,54 @@ SaytimeSharp runs as `asterisk`, writes a unique announcement file under `/var/l
 
 The published binary is self-contained. The Pi does not need a system .NET install.
 
-## Build
+## Install on the Pi from GitHub
+
+Once the repository is public and a GitHub release exists, install on the node with:
+
+```bash
+curl -fsSL https://github.com/CritneySpears/ASL3-SaytimeSharp/releases/latest/download/install.sh -o /tmp/asl3-saytime-install.sh
+sudo bash /tmp/asl3-saytime-install.sh
+```
+
+The installer downloads `asl3-saytime-linux-arm64.tar.gz` from the latest release, checks the published SHA-256 file when present, and installs the self-contained binary. The Pi does not need a .NET SDK or a GitHub token.
+
+While the repository is still private, release downloads need a token with Contents read access. The same installer uses that token when it is set, and switches to the public download URLs when it is not:
+
+```bash
+export SAYTIME_GITHUB_TOKEN=ghp_your_token
+ASSET_URL="$(python3 - <<'PY'
+import json, os, urllib.request
+token = os.environ["SAYTIME_GITHUB_TOKEN"]
+request = urllib.request.Request(
+    "https://api.github.com/repos/CritneySpears/ASL3-SaytimeSharp/releases/latest",
+    headers={
+        "Authorization": f"Bearer {token}",
+        "Accept": "application/vnd.github+json",
+        "User-Agent": "asl3-saytime-install",
+    },
+)
+with urllib.request.urlopen(request) as response:
+    release = json.load(response)
+print(next(asset["url"] for asset in release["assets"] if asset["name"] == "install.sh"))
+PY
+)"
+curl -fL -H "Authorization: Bearer ${SAYTIME_GITHUB_TOKEN}" -H "Accept: application/octet-stream" \
+  -H "User-Agent: asl3-saytime-install" "$ASSET_URL" -o /tmp/asl3-saytime-install.sh
+sudo -E bash /tmp/asl3-saytime-install.sh
+```
+
+After the repository is public, use the first install command and leave `SAYTIME_GITHUB_TOKEN` unset.
+
+Create a release by tagging a reviewed commit that already contains the release workflow:
+
+```bash
+git tag v0.1.0
+git push origin v0.1.0
+```
+
+The `release` workflow then publishes the linux-arm64 archive, checksum, and installer. A manual run of that workflow creates a pre-release, and is available after the workflow file is on `main`.
+
+## Build locally
 
 On a development machine with the .NET 10 SDK:
 
@@ -35,13 +82,18 @@ From PowerShell:
 
 ```powershell
 dotnet publish src/Asl3Saytime/Asl3Saytime.csproj -c Release -r linux-arm64 --self-contained true -p:PublishSingleFile=true -o artifacts/linux-arm64
+Copy-Item deploy\saytime.sample.json, deploy\install.sh, deploy\cron.example artifacts\linux-arm64\
+New-Item -ItemType Directory -Force artifacts\linux-arm64\systemd | Out-Null
+Copy-Item deploy\systemd\* artifacts\linux-arm64\systemd\
 ```
 
-Copy the publish output, `deploy/install.sh`, `deploy/saytime.sample.json`, `deploy/cron.example`, and `deploy/systemd/` to the Pi, then:
+Copy `artifacts/linux-arm64/` to the Pi, then:
 
 ```bash
 sudo ./install.sh
 ```
+
+A local `install.sh` uses the files next to it when they are present, and downloads the latest GitHub release when they are not.
 
 ## Configure
 
